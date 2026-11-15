@@ -24,5 +24,12 @@ $functions = [
         'ajax' => true,
         'capabilities' => 'local/ada:use',
     ],
+    'local_ada_ask_guidance' => [
+        'classname' => 'local_ada\external\ask_guidance',
+        'description' => 'Orientación contextualizada sobre tareas de Moodle según versión y permisos (solo lectura).',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'local/ada:use',
+    ],
 ];
 

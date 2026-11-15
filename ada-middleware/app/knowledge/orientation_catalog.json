@@ -1,0 +1,169 @@
+{
+  "catalog_version": "2026-11-15-provisional",
+  "note": "Catálogo PROVISIONAL de tareas de orientación. El conjunto definitivo debe acordarse con la tutora a partir del diagnóstico docente (FICHA: 'Acordar un conjunto limitado de tareas de orientación'). 'verified' solo pasa a true cuando el recorrido se comprobó manualmente en esa versión exacta de Moodle; registrar fecha y evidencia en 'verified_evidence'.",
+  "tasks": [
+    {
+      "id": "ada_uso",
+      "area": "Curso",
+      "title": "Cómo usar ADA para generar preguntas",
+      "keywords": ["ada", "búho", "generar", "preguntas", "descargar", "xml", "gift", "formato", "vista previa", "cómo funciona"],
+      "required_capabilities": ["local/ada:use"],
+      "versions": {
+        "5.0": {
+          "verified": true,
+          "verified_evidence": "Flujo validado de extremo a extremo en Moodle 5.0.12 local (curso ADA-PRUEBA-01).",
+          "steps": [
+            "Abre el asistente con el botón del búho (esquina inferior derecha) dentro de un curso autorizado.",
+            "Elige el modo «Preguntas».",
+            "Escribe el tema o contenido base (máximo 500 caracteres).",
+            "Elige cantidad, dificultad, formato (XML o GIFT) y proveedor de IA («Auto» usa el primario y, si falla, el alternativo).",
+            "Pulsa «Enviar» y espera a que ADA genere y valide las preguntas.",
+            "Pulsa el botón de descarga para guardar el archivo .xml o .gift.txt en tu equipo.",
+            "Importa el archivo manualmente en el banco de preguntas del curso (ver la tarea «Importar preguntas generadas por ADA»)."
+          ],
+          "notes": [
+            "ADA nunca crea, modifica ni elimina nada en el curso: tú revisas, descargas e importas.",
+            "Revisa siempre la corrección pedagógica de cada pregunta antes de usarla con estudiantes.",
+            "El botón «↗» abre la vista completa, con enunciados y opciones y la respuesta correcta marcada.",
+            "Se recomienda el formato Moodle XML porque conserva la retroalimentación de cada opción y la general."
+          ]
+        },
+        "4.5": {
+          "verified": false,
+          "verified_evidence": "",
+          "steps": [
+            "Abre el asistente con el botón del búho (esquina inferior derecha) dentro de un curso autorizado.",
+            "Elige el modo «Preguntas».",
+            "Escribe el tema o contenido base (máximo 500 caracteres).",
+            "Elige cantidad, dificultad, formato (XML o GIFT) y proveedor de IA.",
+            "Pulsa «Enviar» y espera a que ADA genere y valide las preguntas.",
+            "Pulsa el botón de descarga para guardar el archivo .xml o .gift.txt.",
+            "Importa el archivo manualmente en el banco de preguntas del curso (ver la tarea «Importar preguntas generadas por ADA»)."
+          ],
+          "notes": [
+            "ADA nunca crea, modifica ni elimina nada en el curso: tú revisas, descargas e importas.",
+            "Revisa siempre la corrección pedagógica de cada pregunta antes de usarla con estudiantes."
+          ]
+        }
+      }
+    },
+    {
+      "id": "importar_preguntas",
+      "area": "Curso",
+      "title": "Importar preguntas generadas por ADA (Moodle XML o GIFT) al banco de preguntas",
+      "keywords": ["importar", "banco de preguntas", "subir", "archivo", "xml", "gift", "cargar preguntas"],
+      "required_capabilities": ["moodle/question:add"],
+      "versions": {
+        "5.0": {
+          "verified": false,
+          "verified_evidence": "Nombres de menú tomados de las cadenas en español de Moodle 5.0.12 local; recorrido completo pendiente de verificación manual.",
+          "steps": [
+            "En el curso, abre el menú superior «Más» y elige «Bancos de preguntas».",
+            "Si aparece «Este curso no tiene ningún banco de preguntas aún.», pulsa «Crear banco de preguntas por defecto» (o «Añadir banco de preguntas»).",
+            "Abre el banco del curso (por ejemplo, «Banco de preguntas de curso …»).",
+            "En el menú desplegable de la parte superior del banco, elige «Importar».",
+            "En «Formato de archivo» marca «Formato Moodle XML» para archivos .xml o «Formato GIFT» para archivos .gift.txt.",
+            "En «Importar preguntas de un archivo», arrastra el archivo descargado de ADA o selecciónalo, y pulsa «Importar».",
+            "Revisa el resumen de preguntas procesadas y pulsa «Continuar»."
+          ],
+          "notes": [
+            "En Moodle 5.0 los bancos de preguntas son recursos del curso; las preguntas se importan dentro de un banco concreto.",
+            "Puedes dejar el resto de opciones de «General» con sus valores por defecto.",
+            "Después de importar, abre una pregunta en vista previa para comprobar la respuesta correcta y la retroalimentación."
+          ]
+        },
+        "4.5": {
+          "verified": false,
+          "verified_evidence": "",
+          "steps": [
+            "En el curso, abre el menú superior «Más» y elige «Banco de preguntas».",
+            "En el menú desplegable de la parte superior (que muestra «Preguntas»), elige «Importar».",
+            "En «Formato de archivo» marca «Formato Moodle XML» para archivos .xml o «Formato GIFT» para archivos .gift.txt.",
+            "En «Importar preguntas de un archivo», arrastra el archivo descargado de ADA o selecciónalo, y pulsa «Importar».",
+            "Revisa el resumen de preguntas procesadas y pulsa «Continuar»."
+          ],
+          "notes": [
+            "En Moodle 4.5 el banco de preguntas pertenece al curso; las preguntas quedan en la categoría por defecto si no eliges otra.",
+            "Después de importar, abre una pregunta en vista previa para comprobar la respuesta correcta y la retroalimentación."
+          ]
+        }
+      }
+    },
+    {
+      "id": "crear_cuestionario",
+      "area": "Curso",
+      "title": "Crear una actividad Cuestionario en el curso",
+      "keywords": ["cuestionario", "quiz", "examen", "crear actividad", "evaluación", "límite de tiempo", "intentos"],
+      "required_capabilities": ["moodle/course:manageactivities", "mod/quiz:addinstance"],
+      "versions": {
+        "5.0": {
+          "verified": false,
+          "verified_evidence": "Nombres de campos tomados de las cadenas en español de Moodle 5.0.12 local; recorrido pendiente de verificación manual.",
+          "steps": [
+            "En el curso, activa el «Modo de edición».",
+            "En la sección donde irá el cuestionario, pulsa «Añadir una actividad o un recurso» y elige «Cuestionario».",
+            "Escribe el nombre y, si quieres, la descripción.",
+            "En «Temporalización» define la apertura, el cierre y, si aplica, el «Límite de tiempo».",
+            "En «Calificación» define la «Calificación para aprobar», los «Intentos permitidos» y el «Método de calificación».",
+            "Revisa «Esquema», «Comportamiento de las preguntas» y «Los estudiantes pueden revisar» según tu evaluación.",
+            "Pulsa «Guardar cambios y mostrar»; luego agrega las preguntas (ver la tarea «Agregar preguntas del banco a un cuestionario»)."
+          ],
+          "notes": [
+            "ADA no crea el cuestionario por ti: esta configuración la realizas tú en Moodle."
+          ]
+        },
+        "4.5": {
+          "verified": false,
+          "verified_evidence": "",
+          "steps": [
+            "En el curso, activa el «Modo de edición».",
+            "En la sección donde irá el cuestionario, pulsa «Añadir una actividad o un recurso» y elige «Cuestionario».",
+            "Escribe el nombre y, si quieres, la descripción.",
+            "En «Temporalización» define la apertura, el cierre y, si aplica, el «Límite de tiempo».",
+            "En «Calificación» define la «Calificación para aprobar», los «Intentos permitidos» y el «Método de calificación».",
+            "Pulsa «Guardar cambios y mostrar»; luego agrega las preguntas."
+          ],
+          "notes": [
+            "ADA no crea el cuestionario por ti: esta configuración la realizas tú en Moodle."
+          ]
+        }
+      }
+    },
+    {
+      "id": "agregar_preguntas_cuestionario",
+      "area": "Curso",
+      "title": "Agregar preguntas del banco a un cuestionario",
+      "keywords": ["agregar preguntas", "añadir preguntas", "cuestionario", "banco", "usar preguntas", "pregunta aleatoria"],
+      "required_capabilities": ["mod/quiz:manage"],
+      "versions": {
+        "5.0": {
+          "verified": false,
+          "verified_evidence": "Nombres de botones tomados de las cadenas en español de Moodle 5.0.12 local; recorrido pendiente de verificación manual.",
+          "steps": [
+            "Abre el cuestionario y entra en «Preguntas».",
+            "Pulsa «Agregar» y elige «del banco de preguntas».",
+            "Si hace falta, usa «Cambiar de banco» para seleccionar el banco donde importaste las preguntas de ADA.",
+            "Marca las preguntas que quieres usar.",
+            "Pulsa «Añadir preguntas seleccionadas para el cuestionario».",
+            "Revisa la puntuación de cada pregunta y la calificación máxima del cuestionario."
+          ],
+          "notes": [
+            "También puedes usar «Agregar pregunta aleatoria» para que cada estudiante reciba preguntas distintas de una misma categoría."
+          ]
+        },
+        "4.5": {
+          "verified": false,
+          "verified_evidence": "",
+          "steps": [
+            "Abre el cuestionario y entra en «Preguntas».",
+            "Pulsa «Agregar» y elige «del banco de preguntas».",
+            "Marca las preguntas que quieres usar.",
+            "Pulsa «Añadir preguntas seleccionadas para el cuestionario».",
+            "Revisa la puntuación de cada pregunta y la calificación máxima del cuestionario."
+          ],
+          "notes": []
+        }
+      }
+    }
+  ]
+}

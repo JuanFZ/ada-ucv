@@ -69,6 +69,12 @@
     color: #212529;
     margin-right: auto;
 }
+.ada-msg-guide {
+    white-space: pre-line;
+}
+.ada-chip {
+    border-radius: 999px;
+}
 </style>
 
 <button id="ada-chat-toggle" type="button" class="btn btn-primary" aria-label="Abrir Asistente ADA" title="Asistente ADA">
@@ -97,7 +103,7 @@
     <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-primary text-white">
         <div>
             <div class="fw-bold">ADA — Asistente Docente</div>
-            <small class="opacity-75">Generador de preguntas (XML / GIFT)</small>
+            <small class="opacity-75">Preguntas (XML / GIFT) y orientación en Moodle</small>
         </div>
         <div>
             <button id="ada-chat-clear" type="button" class="btn btn-sm btn-outline-light me-1" title="Limpiar historial">↺</button>
@@ -108,12 +114,19 @@
 
     <div id="ada-chat-messages">
         <div class="ada-msg ada-msg-bot">
-            Hola. Escríbeme el <strong>tema o contenido</strong> y te genero preguntas de opción múltiple listas para descargar e importar manualmente en tu Banco de preguntas.
+            Hola. En modo <strong>Preguntas</strong> escríbeme un tema y genero preguntas de opción múltiple para descargar e importar manualmente.
+            En modo <strong>Consultar</strong> pregúntame cómo hacer algo en Moodle (por ejemplo, cómo importar el archivo o agregar las preguntas a un cuestionario).
         </div>
     </div>
 
     <form id="ada-chat-form" class="p-2 border-top bg-white">
-        <div class="row g-1 mb-2">
+        <div class="btn-group btn-group-sm w-100 mb-2" role="group" aria-label="Modo de ADA">
+            <input type="radio" class="btn-check" name="ada-chat-mode" id="ada-mode-questions" value="questions" autocomplete="off" checked>
+            <label class="btn btn-outline-primary" for="ada-mode-questions">Preguntas</label>
+            <input type="radio" class="btn-check" name="ada-chat-mode" id="ada-mode-guidance" value="guidance" autocomplete="off">
+            <label class="btn btn-outline-primary" for="ada-mode-guidance">Consultar</label>
+        </div>
+        <div id="ada-chat-qopts" class="row g-1 mb-2">
             <div class="col-3">
                 <select id="ada-chat-count" class="form-select form-select-sm" title="Cantidad">
                     <option value="1">1 preg.</option>

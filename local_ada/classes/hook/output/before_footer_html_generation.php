@@ -48,7 +48,8 @@ class before_footer_html_generation {
             return;
         }
 
-        $PAGE->requires->js_call_amd('local_ada/chat_drawer', 'init', [$courseid]);
+        // El tipo de página permite orientar según dónde está el docente (p. ej. 'mod-quiz-edit').
+        $PAGE->requires->js_call_amd('local_ada/chat_drawer', 'init', [$courseid, (string)$PAGE->pagetype]);
 
         $html = $OUTPUT->render_from_template('local_ada/chat_drawer', [
             'courseid' => $courseid,

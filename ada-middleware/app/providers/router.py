@@ -1,3 +1,5 @@
+import asyncio
+import logging
 import time
 from typing import Any
 
@@ -13,6 +15,8 @@ from app.providers.groq_adapter import GroqAdapter
 from app.providers.mistral_adapter import MistralAdapter
 from app.providers.openrouter_adapter import OpenRouterAdapter
 from app.providers.sambanova_adapter import SambaNovaAdapter
+
+logger = logging.getLogger("ada.middleware")
 
 # No se inicia una llamada a un proveedor con menos de este margen restante.
 MIN_ATTEMPT_SECONDS = 3.0
@@ -96,10 +100,18 @@ class ProviderRouter:
                     break
                 timeout = min(timeout, remaining)
             try:
-                return await provider.generate_json(
-                    system_prompt, user_prompt, json_schema, timeout=timeout
+                # El timeout de httpx se aplica por fase (conexión, lectura de cada bloque...),
+                # no al total: wait_for impone el límite de reloj de la llamada completa.
+                return await asyncio.wait_for(
+                    provider.generate_json(system_prompt, user_prompt, json_schema, timeout=timeout),
+                    timeout=timeout,
                 )
+            except asyncio.TimeoutError:
+                logger.warning("%s superó %.1f s; se intenta el siguiente proveedor.", provider.name, timeout)
+                errors.append(f"{provider.name}: sin respuesta en {timeout:.1f} s")
+                continue
             except ProviderError as exc:
+                logger.warning("%s falló: %s", provider.name, exc)
                 errors.append(f"{provider.name}: {exc}")
                 continue
 

@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.api.routes_guidance import router as guidance_router
 from app.api.routes_health import router as health_router
 from app.api.routes_questions import router as questions_router
 from app.config import settings
@@ -17,6 +18,7 @@ def create_app(enable_docs: bool = settings.ada_enable_docs) -> FastAPI:
     )
     application.include_router(health_router)
     application.include_router(questions_router)
+    application.include_router(guidance_router)
     return application
 
 

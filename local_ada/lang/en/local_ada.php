@@ -46,5 +46,6 @@ $string['error_middleware_http'] = 'Error communicating with ADA Middleware (HTT
 $string['error_middleware_auth'] = 'The assistant is not authorized. Please contact the Campus administrator.';
 $string['error_middleware_validation'] = 'Could not generate a valid set of questions for that topic. Please try being more specific.';
 $string['error_middleware_unavailable'] = 'The assistant is temporarily unavailable. Please try again in a few moments.';
+$string['error_question_length'] = 'Your question must be between 3 and {$a} characters long.';
 $string['error_topic_length'] = 'The topic cannot be empty or longer than {$a} characters.';
 

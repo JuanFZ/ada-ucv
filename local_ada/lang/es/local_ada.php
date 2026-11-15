@@ -46,5 +46,6 @@ $string['error_middleware_http'] = 'Error al comunicarse con el Middleware de AD
 $string['error_middleware_auth'] = 'El asistente no tiene autorización válida. Contacta al administrador del Campus.';
 $string['error_middleware_validation'] = 'No se pudo generar un conjunto válido de preguntas con ese tema. Intenta ser más específico.';
 $string['error_middleware_unavailable'] = 'El asistente no está disponible en este momento. Inténtalo nuevamente en unos segundos.';
+$string['error_question_length'] = 'La consulta debe tener entre 3 y {$a} caracteres.';
 $string['error_topic_length'] = 'El tema no puede estar vacío ni superar {$a} caracteres.';
 

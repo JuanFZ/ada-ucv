@@ -176,6 +176,25 @@ def test_router_caps_provider_timeout_to_remaining_budget(monkeypatch: pytest.Mo
     assert primary.timeouts[0] <= 10 and fallback.timeouts[0] <= 10
 
 
+class _SlowProvider(_FakeProvider):
+    """Ignora el timeout recibido (como httpx cuando el servidor envía datos lentamente)."""
+
+    async def generate_json(self, system_prompt, user_prompt, json_schema, timeout=None) -> ProviderResult:
+        self.timeouts.append(timeout)
+        await asyncio.sleep(10)
+        return ProviderResult(provider=self.name, model="m", raw_json="{}", latency_ms=1)
+
+
+def test_router_enforces_wall_clock_timeout_and_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    slow, fallback = _SlowProvider("lento", fail=False), _FakeProvider("f", fail=False)
+    router = _router_with(monkeypatch, slow, fallback)
+    monkeypatch.setattr(settings, "ada_timeout_seconds", 0.2)
+    start = time.monotonic()
+    result = asyncio.run(router.generate_json("s", "u", {}, deadline=time.monotonic() + 30))
+    assert result.provider == "f"
+    assert time.monotonic() - start < 2
+
+
 def test_router_stops_when_budget_is_exhausted(monkeypatch: pytest.MonkeyPatch) -> None:
     primary, fallback = _FakeProvider("p", fail=False), _FakeProvider("f", fail=False)
     router = _router_with(monkeypatch, primary, fallback)
