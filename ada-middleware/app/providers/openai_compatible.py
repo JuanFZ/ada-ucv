@@ -9,6 +9,8 @@ from app.providers.base import (
     ProviderError,
     ProviderRateLimitError,
     ProviderResult,
+    parse_json_body,
+    require_text,
 )
 
 
@@ -30,6 +32,7 @@ class OpenAICompatibleAdapter(LLMProvider):
         system_prompt: str,
         user_prompt: str,
         json_schema: dict[str, Any],
+        timeout: float | None = None,
     ) -> ProviderResult:
         if not self.is_configured():
             raise ProviderAuthError(f"{self.name.upper()}_API_KEY no está configurada.")
@@ -58,10 +61,10 @@ class OpenAICompatibleAdapter(LLMProvider):
 
         start = time.perf_counter()
         try:
-            async with httpx.AsyncClient(timeout=self._timeout) as client:
+            async with httpx.AsyncClient(timeout=timeout or self._timeout) as client:
                 resp = await client.post(self.ENDPOINT, json=payload, headers=headers)
         except httpx.HTTPError as exc:
-            raise ProviderError(f"Error de red con {self.name}: {exc}") from exc
+            raise ProviderError(f"Error de red con {self.name}: {exc!r}") from exc
 
         latency_ms = int((time.perf_counter() - start) * 1000)
 
@@ -74,16 +77,18 @@ class OpenAICompatibleAdapter(LLMProvider):
         if resp.status_code >= 400:
             raise ProviderError(f"{self.name} devolvió HTTP {resp.status_code}: {resp.text[:300]}")
 
-        data = resp.json()
+        data = parse_json_body(resp, self.name)
         try:
             content = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
-            raise ProviderError(f"Respuesta inesperada de {self.name}: {data}") from exc
+            raise ProviderError(f"Respuesta inesperada de {self.name}: {str(data)[:300]}") from exc
+
+        # Alias como "openrouter/free" enrutan a modelos distintos: se registra el modelo real.
+        actual_model = data.get("model") if isinstance(data, dict) else None
 
         return ProviderResult(
             provider=self.name,
-            model=self._model,
-            raw_json=content,
+            model=actual_model or self._model,
+            raw_json=require_text(content, self.name),
             latency_ms=latency_ms,
         )
-

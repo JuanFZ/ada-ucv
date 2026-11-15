@@ -1,4 +1,6 @@
 from html import escape
+
+from app.exporters.text import plain_to_html
 from app.schemas.questions import MultipleChoiceQuestion
 
 
@@ -9,13 +11,11 @@ def _cdata(html_text: str) -> str:
 
 
 def _wrap_paragraph(text: str) -> str:
-    """Convierte texto plano en HTML limpio si no contiene etiquetas de párrafo."""
-    stripped = text.strip()
-    if not stripped:
+    """Convierte texto del LLM en un párrafo HTML seguro (nunca se confía en su HTML)."""
+    html_text = plain_to_html(text)
+    if not html_text:
         return ""
-    if stripped.startswith("<p>") or stripped.startswith("<div>"):
-        return stripped
-    return f"<p>{escape(stripped)}</p>"
+    return f"<p>{html_text}</p>"
 
 
 def export_multichoice_to_moodle_xml(questions: list[MultipleChoiceQuestion]) -> str:

@@ -138,12 +138,20 @@ define(['core/ajax'], function(Ajax) {
                 }
             });
 
+            // Evita peticiones duplicadas: requestSubmit() (Enter) dispara 'submit'
+            // aunque el botón esté deshabilitado, y cada envío consume cuota del proveedor.
+            var inFlight = false;
+
             form.addEventListener('submit', function(e) {
                 e.preventDefault();
+                if (inFlight) {
+                    return;
+                }
                 var topic = input.value.trim();
                 if (!topic) {
                     return;
                 }
+                inFlight = true;
 
                 var count = parseInt(document.getElementById('ada-chat-count').value, 10);
                 var difficulty = document.getElementById('ada-chat-diff').value;
@@ -193,6 +201,7 @@ define(['core/ajax'], function(Ajax) {
                     history.push({role: 'error', text: msg});
                     saveHistory(historyKey, history);
                 }).finally(function() {
+                    inFlight = false;
                     sendBtn.disabled = false;
                 });
             });

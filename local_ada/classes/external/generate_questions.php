@@ -24,6 +24,18 @@ defined('MOODLE_INTERNAL') || die();
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class generate_questions extends external_api {
+    /** @var int Longitud máxima del tema; debe coincidir con max_length en el Middleware. */
+    public const TOPIC_MAX_LENGTH = 500;
+
+    /** @var string[] Niveles de dificultad aceptados por el Middleware. */
+    private const DIFFICULTIES = ['basic', 'intermediate', 'advanced'];
+
+    /** @var string[] Proveedores que el docente puede elegir. */
+    private const PROVIDERS = ['auto', 'gemini', 'openrouter'];
+
+    /** @var string[] Formatos de exportación soportados. */
+    private const EXPORT_FORMATS = ['moodle_xml', 'gift'];
+
     /**
      * Parameter definition.
      *
@@ -70,19 +82,32 @@ class generate_questions extends external_api {
             'exportformat' => $exportformat,
         ]);
 
-        $context = \local_ada\access_helper::require_access_in_course((int)$params['courseid']);
+        // Primero se valida el contexto (login, acceso al curso) y luego la capacidad y la categoría.
+        $context = \context_course::instance((int)$params['courseid']);
         self::validate_context($context);
+        \local_ada\access_helper::require_access_in_course((int)$params['courseid']);
+
+        $topic = trim($params['topic']);
+        if ($topic === '' || \core_text::strlen($topic) > self::TOPIC_MAX_LENGTH) {
+            throw new \moodle_exception('error_topic_length', 'local_ada', '', self::TOPIC_MAX_LENGTH);
+        }
+        if (!in_array($params['difficulty'], self::DIFFICULTIES, true)
+                || !in_array($params['provider'], self::PROVIDERS, true)
+                || !in_array($params['exportformat'], self::EXPORT_FORMATS, true)) {
+            throw new \invalid_parameter_exception('Invalid difficulty, provider or export format.');
+        }
 
         $course = $DB->get_record('course', ['id' => $params['courseid']], 'id, shortname', MUST_EXIST);
-        $moodleversion = str_starts_with((string)$CFG->release, '5.') ? '5.0' : '4.5';
+        // $CFG->branch es '405' en Moodle 4.5 y '500' en Moodle 5.0.
+        $moodleversion = ((int)$CFG->branch >= 500) ? '5.0' : '4.5';
 
         $client = new middleware_client();
         $result = $client->post_json('/v1/questions/generate', [
             'moodle_version' => $moodleversion,
             'course_shortname' => $course->shortname,
-            'topic' => trim($params['topic']),
+            'topic' => $topic,
             'question_type' => 'multichoice',
-            'export_format' => $params['exportformat'] === 'gift' ? 'gift' : 'moodle_xml',
+            'export_format' => $params['exportformat'],
             'count' => max(1, min(10, (int)$params['count'])),
             'difficulty' => $params['difficulty'],
             'language' => current_language(),

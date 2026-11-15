@@ -1,11 +1,12 @@
 from datetime import datetime, timezone
 import json
+import time
 from pydantic import ValidationError
 
 from app.config import settings
 from app.exporters.gift import export_multichoice_to_gift
 from app.exporters.moodle_xml import export_multichoice_to_moodle_xml
-from app.providers.router import ProviderRouter
+from app.providers.router import MIN_ATTEMPT_SECONDS, ProviderRouter
 from app.schemas.questions import (
     GeneratedQuestionBatch,
     QuestionGenerationRequest,
@@ -64,13 +65,18 @@ class QuestionOrchestrator:
         total_latency = 0
         retries = 0
         user_prompt = base_user_prompt
+        # Un único presupuesto para todos los intentos y fallbacks de esta petición.
+        deadline = time.monotonic() + settings.ada_total_budget_seconds
 
         for attempt in range(settings.ada_max_retries + 1):
+            if attempt > 0 and deadline - time.monotonic() < MIN_ATTEMPT_SECONDS:
+                break
             result = await self._router.generate_json(
                 system_prompt=SYSTEM_PROMPT_QUESTIONS,
                 user_prompt=user_prompt,
                 json_schema=schema,
                 requested_provider=req.provider,
+                deadline=deadline,
             )
             total_latency += result.latency_ms
 
@@ -104,6 +110,6 @@ class QuestionOrchestrator:
                 )
 
         raise QuestionValidationError(
-            f"No se pudo generar un lote válido tras {settings.ada_max_retries + 1} intentos: {last_error}"
+            f"No se pudo generar un lote válido tras {retries} intento(s): {last_error}"
         )
 

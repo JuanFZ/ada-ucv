@@ -57,8 +57,9 @@ class access_helper {
     }
 
     /**
-     * Returns true if allowedcategories is empty or the course belongs to
-     * an allowed category (including subcategories).
+     * Returns true only if the course belongs to an allowed category
+     * (including subcategories). An empty setting denies access everywhere
+     * (fail-closed), so a fresh install is never enabled site-wide.
      *
      * @param int $courseid
      * @return bool
@@ -67,13 +68,9 @@ class access_helper {
         global $DB;
 
         $raw = trim((string)get_config('local_ada', 'allowedcategories'));
-        if ($raw === '') {
-            return true;
-        }
-
         $allowed = array_filter(array_map('intval', explode(',', $raw)));
         if (empty($allowed)) {
-            return true;
+            return false;
         }
 
         $course = $DB->get_record('course', ['id' => $courseid], 'id, category');

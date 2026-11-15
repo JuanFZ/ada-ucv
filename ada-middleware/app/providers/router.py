@@ -1,12 +1,21 @@
+import time
 from typing import Any
 
 from app.config import settings
-from app.providers.base import LLMProvider, ProviderError, ProviderRateLimitError, ProviderResult
+from app.providers.base import (
+    LLMProvider,
+    ProviderBudgetExceededError,
+    ProviderError,
+    ProviderResult,
+)
 from app.providers.gemini_adapter import GeminiAdapter
 from app.providers.groq_adapter import GroqAdapter
 from app.providers.mistral_adapter import MistralAdapter
 from app.providers.openrouter_adapter import OpenRouterAdapter
 from app.providers.sambanova_adapter import SambaNovaAdapter
+
+# No se inicia una llamada a un proveedor con menos de este margen restante.
+MIN_ATTEMPT_SECONDS = 3.0
 
 
 class ProviderRouter:
@@ -64,20 +73,39 @@ class ProviderRouter:
         user_prompt: str,
         json_schema: dict[str, Any],
         requested_provider: str = "auto",
+        deadline: float | None = None,
     ) -> ProviderResult:
+        """Prueba los proveedores en orden sin exceder `deadline` (instante de time.monotonic()).
+
+        Cada llamada usa min(timeout del proveedor, tiempo restante), de modo que un
+        proveedor lento no consume el tiempo que necesita el fallback.
+        """
         candidates = self._resolve_order(requested_provider)
         if not candidates:
             raise ProviderError(
-                "No hay proveedores de IA configurados. Define GROQ_API_KEY o GEMINI_API_KEY en .env."
+                "No hay proveedores de IA configurados. Define GEMINI_API_KEY u OPENROUTER_API_KEY en .env."
             )
 
         errors: list[str] = []
         for provider in candidates:
+            timeout = settings.ada_timeout_seconds
+            if deadline is not None:
+                remaining = deadline - time.monotonic()
+                if remaining < MIN_ATTEMPT_SECONDS:
+                    errors.append(f"{provider.name}: omitido, presupuesto de tiempo agotado")
+                    break
+                timeout = min(timeout, remaining)
             try:
-                return await provider.generate_json(system_prompt, user_prompt, json_schema)
-            except (ProviderRateLimitError, ProviderError) as exc:
+                return await provider.generate_json(
+                    system_prompt, user_prompt, json_schema, timeout=timeout
+                )
+            except ProviderError as exc:
                 errors.append(f"{provider.name}: {exc}")
                 continue
 
+        if deadline is not None and deadline - time.monotonic() < MIN_ATTEMPT_SECONDS:
+            raise ProviderBudgetExceededError(
+                "Presupuesto de tiempo agotado: " + " | ".join(errors)
+            )
         raise ProviderError("Todos los proveedores fallaron: " + " | ".join(errors))
 

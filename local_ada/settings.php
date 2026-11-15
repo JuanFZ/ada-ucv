@@ -39,7 +39,7 @@ if ($hassiteconfig) {
         'local_ada/timeout',
         get_string('settings_timeout', 'local_ada'),
         get_string('settings_timeout_desc', 'local_ada'),
-        '30',
+        '45',
         PARAM_INT
     ));
 

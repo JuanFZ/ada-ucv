@@ -9,6 +9,8 @@ from app.providers.base import (
     ProviderError,
     ProviderRateLimitError,
     ProviderResult,
+    parse_json_body,
+    require_text,
 )
 
 
@@ -31,6 +33,7 @@ class GeminiAdapter(LLMProvider):
         system_prompt: str,
         user_prompt: str,
         json_schema: dict[str, Any],
+        timeout: float | None = None,
     ) -> ProviderResult:
         if not self.is_configured():
             raise ProviderAuthError("GEMINI_API_KEY no está configurada.")
@@ -42,7 +45,9 @@ class GeminiAdapter(LLMProvider):
             f"{schema_hint}"
         )
 
-        url = f"{self.BASE_URL}/{self._model}:generateContent?key={self._api_key}"
+        # La API key va en cabecera y no en la URL, para que no quede en logs de httpx/proxies.
+        url = f"{self.BASE_URL}/{self._model}:generateContent"
+        headers = {"x-goog-api-key": self._api_key}
         payload = {
             "systemInstruction": {"parts": [{"text": full_system}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -54,10 +59,10 @@ class GeminiAdapter(LLMProvider):
 
         start = time.perf_counter()
         try:
-            async with httpx.AsyncClient(timeout=self._timeout) as client:
-                resp = await client.post(url, json=payload)
+            async with httpx.AsyncClient(timeout=timeout or self._timeout) as client:
+                resp = await client.post(url, json=payload, headers=headers)
         except httpx.HTTPError as exc:
-            raise ProviderError(f"Error de red con Gemini: {exc}") from exc
+            raise ProviderError(f"Error de red con Gemini: {exc!r}") from exc
 
         latency_ms = int((time.perf_counter() - start) * 1000)
 
@@ -68,16 +73,17 @@ class GeminiAdapter(LLMProvider):
         if resp.status_code >= 400:
             raise ProviderError(f"Gemini devolvió HTTP {resp.status_code}: {resp.text[:300]}")
 
-        data = resp.json()
+        data = parse_json_body(resp, "Gemini")
         try:
             content = data["candidates"][0]["content"]["parts"][0]["text"]
         except (KeyError, IndexError, TypeError) as exc:
-            raise ProviderError(f"Respuesta inesperada de Gemini: {data}") from exc
+            raise ProviderError(f"Respuesta inesperada de Gemini: {str(data)[:300]}") from exc
+
+        actual_model = data.get("modelVersion") if isinstance(data, dict) else None
 
         return ProviderResult(
             provider=self.name,
-            model=self._model,
-            raw_json=content,
+            model=actual_model or self._model,
+            raw_json=require_text(content, "Gemini"),
             latency_ms=latency_ms,
         )
-

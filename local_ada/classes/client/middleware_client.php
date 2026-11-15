@@ -59,11 +59,9 @@ class middleware_client {
                 throw new \moodle_exception('error_middleware_auth', 'local_ada');
             }
             if ($httpcode === 422) {
-                $decoded = json_decode((string)$raw, true);
-                $msg = (is_array($decoded) && !empty($decoded['detail']))
-                    ? (string)$decoded['detail']
-                    : get_string('error_middleware_validation', 'local_ada');
-                throw new \moodle_exception('error_middleware_friendly', 'local_ada', '', $msg);
+                // No se reenvía el 'detail' del Middleware: puede ser una lista de errores
+                // de Pydantic o texto técnico. El docente ve siempre una cadena traducida.
+                throw new \moodle_exception('error_middleware_validation', 'local_ada');
             }
             throw new \moodle_exception('error_middleware_unavailable', 'local_ada');
         }

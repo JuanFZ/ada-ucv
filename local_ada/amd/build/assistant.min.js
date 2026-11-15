@@ -58,14 +58,20 @@ define(['core/ajax', 'core/notification'], function(Ajax, Notification) {
                 URL.revokeObjectURL(url);
             });
 
+            var inFlight = false;
+
             form.addEventListener('submit', function(e) {
                 e.preventDefault();
+                if (inFlight) {
+                    return;
+                }
                 var topic = document.getElementById('ada-topic').value.trim();
                 if (!topic) {
                     return;
                 }
                 var exportFormat = document.getElementById('ada-format').value;
 
+                inFlight = true;
                 btn.disabled = true;
                 status.classList.remove('d-none');
                 errorBox.classList.add('d-none');
@@ -97,6 +103,7 @@ define(['core/ajax', 'core/notification'], function(Ajax, Notification) {
                         : 'El asistente no pudo responder en este momento. Inténtalo nuevamente.';
                     errorBox.classList.remove('d-none');
                 }).finally(function() {
+                    inFlight = false;
                     btn.disabled = false;
                     status.classList.add('d-none');
                 });

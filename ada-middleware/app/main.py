@@ -2,13 +2,22 @@ from fastapi import FastAPI
 
 from app.api.routes_health import router as health_router
 from app.api.routes_questions import router as questions_router
+from app.config import settings
 
-app = FastAPI(
-    title="ADA Middleware",
-    description="Servicio desacoplado de inferencia, validación y exportación para el Agente ADA (UCV).",
-    version="0.1.0",
-)
 
-app.include_router(health_router)
-app.include_router(questions_router)
+def create_app(enable_docs: bool = settings.ada_enable_docs) -> FastAPI:
+    """Crea la app. /docs, /redoc y /openapi.json solo se exponen si ADA_ENABLE_DOCS=true."""
+    application = FastAPI(
+        title="ADA Middleware",
+        description="Servicio desacoplado de inferencia, validación y exportación para el Agente ADA (UCV).",
+        version="0.1.0",
+        docs_url="/docs" if enable_docs else None,
+        redoc_url="/redoc" if enable_docs else None,
+        openapi_url="/openapi.json" if enable_docs else None,
+    )
+    application.include_router(health_router)
+    application.include_router(questions_router)
+    return application
 
+
+app = create_app()
