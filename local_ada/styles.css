@@ -1,0 +1,168 @@
+/* Identidad visual de ADA: búho mecánico (carbón, arena y ámbar). */
+.local-ada-brand,
+#ada-chat-toggle,
+#ada-chat-drawer {
+    --ada-ink: #1e1c19;
+    --ada-ink-soft: #3a352e;
+    --ada-sand: #d8c3a0;
+    --ada-cream: #f4ecdd;
+    --ada-amber: #f7941d;
+    --ada-amber-dark: #c4650a;
+}
+
+/* Botón flotante con la cabeza del búho. */
+#ada-chat-toggle {
+    position: fixed;
+    right: 20px;
+    bottom: 22px;
+    z-index: 1040;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 3px solid var(--ada-ink);
+    border-radius: 50%;
+    background: var(--ada-cream);
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(30, 28, 25, 0.35);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+#ada-chat-toggle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+#ada-chat-toggle:hover,
+#ada-chat-toggle:focus-visible {
+    transform: translateY(-2px) scale(1.06);
+    border-color: var(--ada-amber);
+    box-shadow: 0 8px 22px rgba(247, 148, 29, 0.45);
+    outline: none;
+}
+
+/* Panel lateral. */
+#ada-chat-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 390px;
+    max-width: 95vw;
+    height: 100vh;
+    z-index: 1050;
+    background: #ffffff;
+    border-left: 1px solid var(--ada-sand);
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.16);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.22s ease-in-out;
+}
+#ada-chat-drawer.ada-open {
+    transform: translateX(0);
+}
+#ada-chat-drawer .ada-header {
+    background: var(--ada-ink);
+    color: var(--ada-cream);
+    border-bottom: 3px solid var(--ada-amber);
+}
+#ada-chat-drawer .ada-header .ada-subtitle {
+    color: var(--ada-sand);
+}
+#ada-chat-drawer .ada-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--ada-cream);
+    border: 2px solid var(--ada-amber);
+    object-fit: cover;
+    flex: 0 0 auto;
+}
+#ada-chat-drawer .ada-header .btn {
+    color: var(--ada-cream);
+    border-color: var(--ada-sand);
+}
+#ada-chat-drawer .ada-header .btn:hover,
+#ada-chat-drawer .ada-header .btn:focus-visible {
+    background: var(--ada-amber);
+    border-color: var(--ada-amber);
+    color: var(--ada-ink);
+}
+
+#ada-chat-messages {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 12px;
+    background: var(--ada-cream);
+}
+.ada-msg {
+    margin-bottom: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    line-height: 1.38;
+    max-width: 92%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+.ada-msg-user {
+    background: var(--ada-ink);
+    color: var(--ada-cream);
+    margin-left: auto;
+}
+.ada-msg-bot {
+    background: #ffffff;
+    border: 1px solid var(--ada-sand);
+    color: var(--ada-ink);
+    margin-right: auto;
+}
+.ada-msg-guide {
+    white-space: pre-line;
+}
+.ada-chip {
+    border-radius: 999px;
+}
+
+/* Controles con los colores de ADA. */
+#ada-chat-drawer .ada-mode .btn {
+    color: var(--ada-ink);
+    border-color: var(--ada-ink);
+}
+#ada-chat-drawer .ada-mode .btn-check:checked + .btn {
+    background: var(--ada-ink);
+    color: var(--ada-cream);
+}
+#ada-chat-drawer .ada-btn-amber,
+.local-ada-brand .ada-btn-amber {
+    background: var(--ada-amber);
+    border-color: var(--ada-amber);
+    color: var(--ada-ink);
+    font-weight: 600;
+}
+#ada-chat-drawer .ada-btn-amber:hover,
+.local-ada-brand .ada-btn-amber:hover {
+    background: var(--ada-amber-dark);
+    border-color: var(--ada-amber-dark);
+    color: #ffffff;
+}
+
+/* Vista completa (index.php). */
+.local-ada-brand .ada-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 3px solid var(--ada-amber);
+}
+.local-ada-brand .ada-hero img {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #ada-chat-toggle,
+    #ada-chat-drawer {
+        transition: none;
+    }
+}

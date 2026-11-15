@@ -35,6 +35,7 @@ echo $OUTPUT->render_from_template('local_ada/workspace', [
     'courseid' => $course->id,
     'coursename' => format_string($course->fullname, true, ['context' => $context]),
     'questionbankurl' => (new moodle_url('/question/edit.php', ['courseid' => $course->id]))->out(false),
+    'brandimageurl' => $OUTPUT->image_url('ada_full', 'local_ada')->out(false),
 ]);
 echo $OUTPUT->footer();
 

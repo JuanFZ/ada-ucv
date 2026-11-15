@@ -54,6 +54,7 @@ class before_footer_html_generation {
         $html = $OUTPUT->render_from_template('local_ada/chat_drawer', [
             'courseid' => $courseid,
             'fullworkspaceurl' => (new \moodle_url('/local/ada/index.php', ['courseid' => $courseid]))->out(false),
+            'avatarurl' => $OUTPUT->image_url('ada_avatar', 'local_ada')->out(false),
         ]);
         $hook->add_html($html);
     }
