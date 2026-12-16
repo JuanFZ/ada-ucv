@@ -53,6 +53,8 @@ def export_multichoice_to_moodle_xml(questions: list[MultipleChoiceQuestion]) ->
                 "    </answer>",
             ])
 
+        # Etiqueta visible en el Banco de preguntas: identifica lo generado con IA.
+        lines.append("    <tags><tag><text>ADA</text></tag></tags>")
         lines.append("  </question>")
 
     lines.append("</quiz>")

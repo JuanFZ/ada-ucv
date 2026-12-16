@@ -51,4 +51,6 @@ class QuestionGenerationResponse(BaseModel):
     questions: list[MultipleChoiceQuestion]
     exported_content: str
     filename: str
+    # Siempre Moodle XML, aunque el docente descargue GIFT: es lo que local_ada publica en el Banco de preguntas.
+    moodle_xml: str
 

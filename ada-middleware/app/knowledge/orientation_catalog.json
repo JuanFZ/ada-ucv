@@ -5,44 +5,46 @@
     {
       "id": "ada_uso",
       "area": "Curso",
-      "title": "Cómo usar ADA para generar preguntas",
-      "keywords": ["ada", "búho", "generar", "preguntas", "descargar", "xml", "gift", "formato", "vista previa", "cómo funciona"],
+      "title": "Cómo usar ADA para generar preguntas y rúbricas, y publicarlas en Moodle",
+      "keywords": ["ada", "búho", "generar", "preguntas", "descargar", "xml", "gift", "formato", "vista previa", "cómo funciona", "rúbrica", "publicar", "guardar"],
       "required_capabilities": ["local/ada:use"],
       "versions": {
         "5.0": {
           "verified": true,
-          "verified_evidence": "Flujo validado de extremo a extremo en Moodle 5.0.12 local (curso ADA-PRUEBA-01).",
+          "verified_evidence": "Generación, revisión y publicación de preguntas y de una rúbrica comprobadas en Moodle 5.0.12 local (curso ADA-PRUEBA-01) el 15/12/2026.",
           "steps": [
             "Abre el asistente con el botón del búho (esquina inferior derecha) dentro de un curso autorizado.",
-            "Elige el modo «Preguntas».",
-            "Escribe el tema o contenido base (máximo 500 caracteres).",
-            "Elige cantidad, dificultad, formato (XML o GIFT) y proveedor de IA («Auto» usa el primario y, si falla, el alternativo).",
-            "Pulsa «Enviar» y espera a que ADA genere y valide las preguntas.",
-            "Pulsa el botón de descarga para guardar el archivo .xml o .gift.txt en tu equipo.",
-            "Importa el archivo manualmente en el banco de preguntas del curso (ver la tarea «Importar preguntas generadas por ADA»)."
+            "Elige el modo «Preguntas» o «Rúbrica».",
+            "Para preguntas: escribe el tema (máximo 500 caracteres) y elige cantidad, dificultad, formato y proveedor de IA. Para una rúbrica: elige la Tarea, los criterios y los niveles, y escribe qué debe evaluar.",
+            "Pulsa «Enviar» y espera a que ADA genere y valide el resultado.",
+            "Revisa el resultado completo. En las preguntas, desmarca las que no quieras usar.",
+            "Si aparece «Publicar en Moodle», púlsalo y confirma con «Sí, publicar»: las preguntas quedan en el banco de preguntas del curso, en la categoría «Preguntas de ADA»; la rúbrica queda activa en la Tarea elegida.",
+            "Si ese botón no aparece, la publicación está deshabilitada: descarga el archivo de preguntas e impórtalo (ver la tarea «Importar preguntas generadas por ADA»)."
           ],
           "notes": [
-            "ADA nunca crea, modifica ni elimina nada en el curso: tú revisas, descargas e importas.",
-            "Revisa siempre la corrección pedagógica de cada pregunta antes de usarla con estudiantes.",
-            "El botón «↗» abre la vista completa, con enunciados y opciones y la respuesta correcta marcada.",
-            "Se recomienda el formato Moodle XML porque conserva la retroalimentación de cada opción y la general."
+            "ADA no guarda nada en Moodle hasta que pulsas «Sí, publicar».",
+            "Revisa siempre la corrección pedagógica: la IA puede equivocarse.",
+            "Los estudiantes no ven las preguntas hasta que las agregas a un cuestionario.",
+            "ADA no reemplaza una rúbrica o guía de evaluación que ya exista en la Tarea."
           ]
         },
         "4.5": {
-          "verified": false,
-          "verified_evidence": "",
+          "verified": true,
+          "verified_evidence": "Generación, revisión y publicación de preguntas y de una rúbrica comprobadas en Moodle 4.5.8 local el 15/12/2026.",
           "steps": [
             "Abre el asistente con el botón del búho (esquina inferior derecha) dentro de un curso autorizado.",
-            "Elige el modo «Preguntas».",
-            "Escribe el tema o contenido base (máximo 500 caracteres).",
-            "Elige cantidad, dificultad, formato (XML o GIFT) y proveedor de IA.",
-            "Pulsa «Enviar» y espera a que ADA genere y valide las preguntas.",
-            "Pulsa el botón de descarga para guardar el archivo .xml o .gift.txt.",
-            "Importa el archivo manualmente en el banco de preguntas del curso (ver la tarea «Importar preguntas generadas por ADA»)."
+            "Elige el modo «Preguntas» o «Rúbrica».",
+            "Para preguntas: escribe el tema (máximo 500 caracteres) y elige cantidad, dificultad, formato y proveedor de IA. Para una rúbrica: elige la Tarea, los criterios y los niveles, y escribe qué debe evaluar.",
+            "Pulsa «Enviar» y espera a que ADA genere y valide el resultado.",
+            "Revisa el resultado completo. En las preguntas, desmarca las que no quieras usar.",
+            "Si aparece «Publicar en Moodle», púlsalo y confirma con «Sí, publicar»: las preguntas quedan en el banco de preguntas del curso, en la categoría «Preguntas de ADA»; la rúbrica queda activa en la Tarea elegida.",
+            "Si ese botón no aparece, la publicación está deshabilitada: descarga el archivo de preguntas e impórtalo (ver la tarea «Importar preguntas generadas por ADA»)."
           ],
           "notes": [
-            "ADA nunca crea, modifica ni elimina nada en el curso: tú revisas, descargas e importas.",
-            "Revisa siempre la corrección pedagógica de cada pregunta antes de usarla con estudiantes."
+            "ADA no guarda nada en Moodle hasta que pulsas «Sí, publicar».",
+            "Revisa siempre la corrección pedagógica: la IA puede equivocarse.",
+            "Los estudiantes no ven las preguntas hasta que las agregas a un cuestionario.",
+            "ADA no reemplaza una rúbrica o guía de evaluación que ya exista en la Tarea."
           ]
         }
       }

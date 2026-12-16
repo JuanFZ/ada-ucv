@@ -57,7 +57,7 @@ def test_unknown_task_ids_are_dropped_and_scope_corrected() -> None:
 def test_verified_flag_and_missing_capabilities() -> None:
     router = _ScriptedRouter(json.dumps({"in_scope": True, "task_ids": ["ada_uso", "importar_preguntas"], "answer": "1. ..."}))
     resp = _ask(router, moodle_version="5.0", capabilities={"local/ada:use": True, "moodle/question:add": False})
-    assert resp.task_titles[0] == "Cómo usar ADA para generar preguntas"
+    assert resp.task_titles[0] == "Cómo usar ADA para generar preguntas y rúbricas, y publicarlas en Moodle"
     # importar_preguntas aún no está verificada en 5.0 -> la respuesta completa no se marca como verificada.
     assert resp.verified_for_version is False
     assert resp.missing_capabilities == ["moodle/question:add"]
@@ -80,3 +80,10 @@ def test_guidance_endpoint_rejects_bad_page_type(monkeypatch: pytest.MonkeyPatch
         json={"question": "¿Cómo importo?", "page_type": "<script>"},
     )
     assert resp.status_code == 422
+
+
+@pytest.mark.parametrize(("enabled", "label"), [(True, "habilitada"), (False, "deshabilitada")])
+def test_prompt_tells_model_whether_publishing_is_enabled(enabled: bool, label: str) -> None:
+    req = GuidanceRequest(question="¿Cómo guardo las preguntas?", publishing_enabled=enabled)
+    prompt = GuidanceOrchestrator(router=object())._user_prompt(req)
+    assert f"Publicación desde ADA: {label}\n" in prompt

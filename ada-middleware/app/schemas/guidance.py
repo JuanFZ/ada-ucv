@@ -19,6 +19,8 @@ class GuidanceRequest(BaseModel):
     page_type: str = Field(default="", max_length=100, pattern=r"^[a-z0-9_\-]*$")
     # Permisos del docente en el curso (nombre de capacidad -> tiene permiso). Sin datos personales.
     capabilities: dict[str, bool] = Field(default_factory=dict, max_length=20)
+    # True si la administración habilitó que ADA guarde en Moodle lo que el docente confirma.
+    publishing_enabled: bool = False
     history: list[GuidanceTurn] = Field(default_factory=list, max_length=6)
     language: str = Field(default="es", max_length=10)
     provider: Literal["auto", "gemini", "openrouter", "sambanova", "mistral", "groq"] = "auto"
