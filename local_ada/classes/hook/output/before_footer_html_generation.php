@@ -49,12 +49,17 @@ class before_footer_html_generation {
         }
 
         // El tipo de página permite orientar según dónde está el docente (p. ej. 'mod-quiz-edit').
-        $PAGE->requires->js_call_amd('local_ada/chat_drawer', 'init', [$courseid, (string)$PAGE->pagetype]);
+        $PAGE->requires->js_call_amd('local_ada/chat_drawer', 'init', [
+            $courseid,
+            (string)$PAGE->pagetype,
+            $PAGE->cm ? (int)$PAGE->cm->id : 0,
+        ]);
 
         $html = $OUTPUT->render_from_template('local_ada/chat_drawer', [
             'courseid' => $courseid,
             'fullworkspaceurl' => (new \moodle_url('/local/ada/index.php', ['courseid' => $courseid]))->out(false),
             'avatarurl' => $OUTPUT->image_url('ada_avatar', 'local_ada')->out(false),
+            'canpublish' => \local_ada\access_helper::publishing_enabled(),
         ]);
         $hook->add_html($html);
     }

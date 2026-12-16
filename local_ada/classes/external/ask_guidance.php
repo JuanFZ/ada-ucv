@@ -115,6 +115,7 @@ class ask_guidance extends external_api {
             'question' => $question,
             'page_type' => \core_text::strtolower(\core_text::substr($params['pagetype'], 0, 100)),
             'capabilities' => $capabilities,
+            'publishing_enabled' => \local_ada\access_helper::publishing_enabled(),
             'history' => $turns,
             'language' => current_language(),
         ]);

@@ -1,10 +1,16 @@
-define(['core/ajax'], function(Ajax) {
+define(['local_ada/review'], function(Review) {
     'use strict';
 
     var MAX_HISTORY = 20;
     var GUIDANCE_CONTEXT_TURNS = 6;
+    var LOADING = {
+        questions: 'Generando y validando preguntas...',
+        rubric: 'Redactando y validando la rúbrica...',
+        guidance: 'Buscando la orientación...'
+    };
     var PLACEHOLDERS = {
         questions: 'Ej.: Árboles binarios de búsqueda (recorridos y complejidad)...',
+        rubric: 'Ej.: Claridad del problema, método usado y calidad de las fuentes...',
         guidance: 'Ej.: ¿Cómo importo el archivo XML en el banco de preguntas?'
     };
 
@@ -76,7 +82,14 @@ define(['core/ajax'], function(Ajax) {
                 turns.push({
                     role: 'assistant',
                     text: 'Generé ' + (item.questions || []).length + ' preguntas en ' +
-                        (item.format === 'gift' ? 'formato GIFT' : 'formato Moodle XML') + ': ' + names
+                        (item.format === 'gift' ? 'formato GIFT' : 'formato Moodle XML') + ': ' + names +
+                        (item.published ? '. ' + item.published.text : '')
+                });
+            } else if (item.role === 'rubric') {
+                turns.push({
+                    role: 'assistant',
+                    text: 'Generé una rúbrica para la Tarea «' + item.assignmentname + '»' +
+                        (item.published ? '. ' + item.published.text : '')
                 });
             }
         });
@@ -84,7 +97,7 @@ define(['core/ajax'], function(Ajax) {
     }
 
     return {
-        init: function(courseid, pagetype) {
+        init: function(courseid, pagetype, cmid) {
             var toggleBtn = document.getElementById('ada-chat-toggle');
             var closeBtn = document.getElementById('ada-chat-close');
             var clearBtn = document.getElementById('ada-chat-clear');
@@ -94,6 +107,8 @@ define(['core/ajax'], function(Ajax) {
             var input = document.getElementById('ada-chat-input');
             var sendBtn = document.getElementById('ada-chat-send');
             var qopts = document.getElementById('ada-chat-qopts');
+            var ropts = document.getElementById('ada-chat-ropts');
+            var taskSelect = document.getElementById('ada-chat-task');
             var modeInputs = document.querySelectorAll('input[name="ada-chat-mode"]');
 
             if (!toggleBtn || !drawer || !form) {
@@ -111,13 +126,53 @@ define(['core/ajax'], function(Ajax) {
                 storageSet('ada_drawer_open', open ? '1' : '0');
             };
 
+            // Al abrir lo publicado, el panel se cierra para no tapar la página.
+            messages.addEventListener('click', function(e) {
+                if (e.target.closest('.ada-published a')) {
+                    setOpen(false);
+                }
+            });
+
+            // Las Tareas se piden una sola vez, la primera vez que el docente entra al modo Rúbrica.
+            var tasksRequested = false;
+            var setTaskMessage = function(text) {
+                taskSelect.textContent = '';
+                taskSelect.appendChild(new Option(text, ''));
+            };
+            var loadTasks = function() {
+                if (tasksRequested) {
+                    return;
+                }
+                tasksRequested = true;
+                setTaskMessage('Buscando las Tareas del curso...');
+                Review.call('local_ada_list_assignments', {courseid: courseid}).then(function(tasks) {
+                    if (!tasks.length) {
+                        setTaskMessage('Este curso no tiene Tareas: crea una primero');
+                        return;
+                    }
+                    setTaskMessage('Elige la Tarea que vas a evaluar');
+                    tasks.forEach(function(task) {
+                        var option = new Option(task.name + (task.hasform ? ' (ya tiene rúbrica o guía)' : ''), task.cmid);
+                        option.disabled = task.hasform;
+                        // Si el docente está dentro de una Tarea, queda elegida.
+                        option.selected = !task.hasform && task.cmid === cmid;
+                        taskSelect.appendChild(option);
+                    });
+                }).catch(function() {
+                    tasksRequested = false;
+                    setTaskMessage('No se pudieron cargar las Tareas');
+                });
+            };
+
             var setMode = function(newmode) {
-                mode = newmode === 'guidance' ? 'guidance' : 'questions';
+                mode = PLACEHOLDERS[newmode] ? newmode : 'questions';
                 modeInputs.forEach(function(el) {
                     el.checked = (el.value === mode);
                 });
-                if (qopts) {
-                    qopts.classList.toggle('d-none', mode === 'guidance');
+                qopts.classList.toggle('d-none', mode !== 'questions');
+                ropts.classList.toggle('d-none', mode !== 'rubric');
+                if (mode === 'rubric') {
+                    loadTasks();
                 }
                 input.placeholder = PLACEHOLDERS[mode];
                 storageSet('ada_chat_mode', mode);
@@ -175,25 +230,43 @@ define(['core/ajax'], function(Ajax) {
                 form.requestSubmit();
             };
 
-            var renderResultIntoBubble = function(bubble, entry) {
-                var questions = entry.questions || [];
-                var listHtml = questions.map(function(q, idx) {
-                    return '<div class="mb-1"><strong>' + (idx + 1) + '.</strong> ' + escapeHtml(q.name) + '</div>';
-                }).join('');
+            // Recuerda en el historial que el resultado ya se publicó.
+            var rememberPublished = function() {
+                saveHistory(historyKey, history);
+            };
 
-                bubble.innerHTML =
-                    '<div class="mb-2">' + listHtml + '</div>' +
-                    '<div class="small text-muted mb-2">' +
-                        escapeHtml(entry.providerused) + ' · ' + escapeHtml(String(entry.latencyms)) + ' ms' +
-                    '</div>' +
-                    '<button type="button" class="btn btn-success btn-sm ada-dl-btn">' +
-                        escapeHtml(entry.label) +
-                    '</button>' +
+            var metaHtml = function(entry) {
+                return '<div class="small text-muted mt-2">' +
+                    escapeHtml(entry.providerused) + ' · ' + escapeHtml(String(entry.latencyms)) + ' ms' +
+                '</div>';
+            };
+
+            var renderRubricIntoBubble = function(bubble, entry) {
+                bubble.classList.add('ada-msg-wide');
+                bubble.textContent = '';
+                Review.rubric(bubble, courseid, entry, function() {
+                    rememberPublished();
+                    // Esa Tarea ya tiene rúbrica: la lista se vuelve a pedir.
+                    tasksRequested = false;
+                    if (mode === 'rubric') {
+                        loadTasks();
+                    }
+                });
+                bubble.insertAdjacentHTML('beforeend', metaHtml(entry));
+            };
+
+            var renderResultIntoBubble = function(bubble, entry) {
+                bubble.classList.add('ada-msg-wide');
+                bubble.textContent = '';
+                Review.questions(bubble, courseid, entry, rememberPublished);
+                bubble.insertAdjacentHTML('beforeend',
                     '<div class="mt-2">' +
+                        '<button type="button" class="btn ' + (entry.draftid ? 'btn-outline-secondary' : 'btn-success') +
+                            ' btn-sm ada-dl-btn">' + escapeHtml(entry.label) + '</button> ' +
                         '<button type="button" class="btn btn-outline-primary btn-sm ada-chip ada-howto-btn">' +
                             '¿Cómo importo este archivo?' +
                         '</button>' +
-                    '</div>';
+                    '</div>' + metaHtml(entry));
 
                 bubble.querySelector('.ada-dl-btn').addEventListener('click', function() {
                     downloadFile(entry.exportedcontent || '', entry.filename || 'ada_preguntas.xml', entry.mime);
@@ -241,6 +314,8 @@ define(['core/ajax'], function(Ajax) {
                     renderError(appendBubble('', false), item.text);
                 } else if (item.role === 'bot') {
                     renderResultIntoBubble(appendBubble('', false), item);
+                } else if (item.role === 'rubric') {
+                    renderRubricIntoBubble(appendBubble('', false), item);
                 } else if (item.role === 'guide') {
                     renderGuideIntoBubble(appendBubble('', false), item);
                 }
@@ -272,19 +347,17 @@ define(['core/ajax'], function(Ajax) {
                 var exportFormat = document.getElementById('ada-chat-format').value;
                 var provider = document.getElementById('ada-chat-provider').value;
 
-                return Promise.resolve(Ajax.call([{
-                    methodname: 'local_ada_generate_questions',
-                    args: {
-                        courseid: courseid,
-                        topic: topic,
-                        count: count,
-                        difficulty: difficulty,
-                        provider: provider,
-                        exportformat: exportFormat
-                    }
-                }])[0]).then(function(res) {
+                return Review.call('local_ada_generate_questions', {
+                    courseid: courseid,
+                    topic: topic,
+                    count: count,
+                    difficulty: difficulty,
+                    provider: provider,
+                    exportformat: exportFormat
+                }).then(function(res) {
                     var entry = {
                         role: 'bot',
+                        draftid: res.draftid,
                         format: exportFormat,
                         questions: JSON.parse(res.questionsjson || '[]'),
                         providerused: res.providerused,
@@ -299,16 +372,34 @@ define(['core/ajax'], function(Ajax) {
                 });
             };
 
+            var generateRubric = function(instructions, loadingBubble) {
+                return Review.call('local_ada_generate_rubric', {
+                    courseid: courseid,
+                    cmid: parseInt(taskSelect.value, 10),
+                    instructions: instructions,
+                    criteria: parseInt(document.getElementById('ada-chat-criteria').value, 10),
+                    levels: parseInt(document.getElementById('ada-chat-levels').value, 10)
+                }).then(function(res) {
+                    var entry = {
+                        role: 'rubric',
+                        draftid: res.draftid,
+                        assignmentname: res.assignmentname,
+                        rubric: JSON.parse(res.rubricjson),
+                        providerused: res.providerused,
+                        latencyms: res.latencyms
+                    };
+                    renderRubricIntoBubble(loadingBubble, entry);
+                    pushHistory(entry);
+                });
+            };
+
             var requestGuidance = function(question, loadingBubble, context) {
-                return Promise.resolve(Ajax.call([{
-                    methodname: 'local_ada_ask_guidance',
-                    args: {
-                        courseid: courseid,
-                        question: question,
-                        pagetype: pagetype || '',
-                        history: context
-                    }
-                }])[0]).then(function(res) {
+                return Review.call('local_ada_ask_guidance', {
+                    courseid: courseid,
+                    question: question,
+                    pagetype: pagetype || '',
+                    history: context
+                }).then(function(res) {
                     var entry = {
                         role: 'guide',
                         text: res.answer,
@@ -335,6 +426,10 @@ define(['core/ajax'], function(Ajax) {
                 if (!text) {
                     return;
                 }
+                if (mode === 'rubric' && !taskSelect.value) {
+                    taskSelect.focus();
+                    return;
+                }
                 inFlight = true;
 
                 // El contexto se toma antes de añadir el mensaje actual.
@@ -345,14 +440,12 @@ define(['core/ajax'], function(Ajax) {
                 input.value = '';
                 sendBtn.disabled = true;
 
-                var loadingBubble = appendBubble(
-                    mode === 'guidance' ? '<em>Buscando la orientación...</em>' : '<em>Generando y validando preguntas...</em>',
-                    false
-                );
-
-                var request = mode === 'guidance'
-                    ? requestGuidance(text, loadingBubble, context)
-                    : generateQuestions(text, loadingBubble);
+                var loadingBubble = appendBubble('<em>' + LOADING[mode] + '</em>', false);
+                var request = {
+                    questions: generateQuestions,
+                    rubric: generateRubric,
+                    guidance: requestGuidance
+                }[mode](text, loadingBubble, context);
 
                 request.catch(function(err) {
                     var msg = (err && err.message) ? err.message : 'El asistente no pudo responder en este momento.';
@@ -361,7 +454,8 @@ define(['core/ajax'], function(Ajax) {
                 }).finally(function() {
                     inFlight = false;
                     sendBtn.disabled = false;
-                    messages.scrollTop = messages.scrollHeight;
+                    // Muestra el inicio de la respuesta, para que el docente la revise desde arriba.
+                    messages.scrollTop += loadingBubble.getBoundingClientRect().top - messages.getBoundingClientRect().top - 8;
                 });
             });
         }

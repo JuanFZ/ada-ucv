@@ -50,5 +50,12 @@ if ($hassiteconfig) {
         '',
         PARAM_SEQUENCE
     ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'local_ada/enablepublish',
+        get_string('settings_enablepublish', 'local_ada'),
+        get_string('settings_enablepublish_desc', 'local_ada'),
+        0
+    ));
 }
 

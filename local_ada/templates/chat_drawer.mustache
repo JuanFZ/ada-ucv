@@ -8,6 +8,7 @@
     * courseid - Course id.
     * fullworkspaceurl - URL of the full ADA page.
     * avatarurl - URL of the ADA owl avatar image.
+    * canpublish - Whether ADA can save in Moodle what the teacher confirms.
 }}
 <button id="ada-chat-toggle" type="button" aria-label="Abrir Asistente ADA" title="Asistente ADA">
     <img src="{{avatarurl}}" alt="" width="64" height="64">
@@ -19,7 +20,7 @@
             <img class="ada-avatar" src="{{avatarurl}}" alt="" width="40" height="40">
             <div>
                 <div class="fw-bold">ADA — Asistente Docente</div>
-                <small class="ada-subtitle">Preguntas (XML / GIFT) y orientación en Moodle</small>
+                <small class="ada-subtitle">Preguntas, rúbricas y orientación en Moodle</small>
             </div>
         </div>
         <div>
@@ -31,8 +32,10 @@
 
     <div id="ada-chat-messages">
         <div class="ada-msg ada-msg-bot">
-            Hola. En modo <strong>Preguntas</strong> escríbeme un tema y genero preguntas de opción múltiple para descargar e importar manualmente.
-            En modo <strong>Consultar</strong> pregúntame cómo hacer algo en Moodle (por ejemplo, cómo importar el archivo o agregar las preguntas a un cuestionario).
+            Hola. En modo <strong>Preguntas</strong> escríbeme un tema y genero preguntas de opción múltiple.
+            En modo <strong>Rúbrica</strong> dime qué evalúa una Tarea y te propongo la rúbrica.
+            {{#canpublish}}Tú revisas el resultado y, si lo confirmas, lo guardo en Moodle por ti.{{/canpublish}}
+            En modo <strong>Consultar</strong> pregúntame cómo hacer algo en Moodle.
         </div>
     </div>
 
@@ -40,6 +43,8 @@
         <div class="ada-mode btn-group btn-group-sm w-100 mb-2" role="group" aria-label="Modo de ADA">
             <input type="radio" class="btn-check" name="ada-chat-mode" id="ada-mode-questions" value="questions" autocomplete="off" checked>
             <label class="btn btn-outline-dark" for="ada-mode-questions">Preguntas</label>
+            <input type="radio" class="btn-check" name="ada-chat-mode" id="ada-mode-rubric" value="rubric" autocomplete="off">
+            <label class="btn btn-outline-dark" for="ada-mode-rubric">Rúbrica</label>
             <input type="radio" class="btn-check" name="ada-chat-mode" id="ada-mode-guidance" value="guidance" autocomplete="off">
             <label class="btn btn-outline-dark" for="ada-mode-guidance">Consultar</label>
         </div>
@@ -69,6 +74,26 @@
                     <option value="auto" selected>Auto</option>
                     <option value="gemini">Gemini</option>
                     <option value="openrouter">OpenRouter</option>
+                </select>
+            </div>
+        </div>
+        <div id="ada-chat-ropts" class="row g-1 mb-2 d-none">
+            <div class="col-12">
+                <select id="ada-chat-task" class="form-select form-select-sm" aria-label="Tarea"></select>
+            </div>
+            <div class="col-6">
+                <select id="ada-chat-criteria" class="form-select form-select-sm" aria-label="Criterios">
+                    <option value="3">3 criterios</option>
+                    <option value="4" selected>4 criterios</option>
+                    <option value="5">5 criterios</option>
+                    <option value="6">6 criterios</option>
+                </select>
+            </div>
+            <div class="col-6">
+                <select id="ada-chat-levels" class="form-select form-select-sm" aria-label="Niveles">
+                    <option value="3">3 niveles</option>
+                    <option value="4" selected>4 niveles</option>
+                    <option value="5">5 niveles</option>
                 </select>
             </div>
         </div>

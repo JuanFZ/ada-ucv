@@ -1,33 +1,9 @@
-define(['core/ajax', 'core/notification'], function(Ajax, Notification) {
+define(['local_ada/review'], function(Review) {
     'use strict';
 
     var lastContent = '';
     var lastFilename = 'ada_preguntas.xml';
     var lastMime = 'application/xml;charset=utf-8';
-
-    function escapeHtml(str) {
-        var div = document.createElement('div');
-        div.appendChild(document.createTextNode(str || ''));
-        return div.innerHTML;
-    }
-
-    function renderPreview(questions) {
-        var container = document.getElementById('ada-preview-list');
-        container.innerHTML = '';
-        questions.forEach(function(q, idx) {
-            var item = document.createElement('div');
-            item.className = 'list-group-item';
-            var optionsHtml = (q.options || []).map(function(opt) {
-                var badge = opt.fraction === 100 ? ' <span class="badge bg-success">Correcta</span>' : '';
-                return '<li>' + escapeHtml(opt.text) + badge + '</li>';
-            }).join('');
-            item.innerHTML =
-                '<div class="fw-bold mb-1">' + (idx + 1) + '. ' + escapeHtml(q.name) + '</div>' +
-                '<p class="mb-2">' + escapeHtml(q.question_text) + '</p>' +
-                '<ul class="mb-0">' + optionsHtml + '</ul>';
-            container.appendChild(item);
-        });
-    }
 
     return {
         init: function(courseid) {
@@ -77,23 +53,26 @@ define(['core/ajax', 'core/notification'], function(Ajax, Notification) {
                 errorBox.classList.add('d-none');
                 resultBox.classList.add('d-none');
 
-                Promise.resolve(Ajax.call([{
-                    methodname: 'local_ada_generate_questions',
-                    args: {
-                        courseid: courseid,
-                        topic: topic,
-                        count: parseInt(document.getElementById('ada-count').value, 10),
-                        difficulty: document.getElementById('ada-difficulty').value,
-                        provider: document.getElementById('ada-provider').value,
-                        exportformat: exportFormat
-                    }
-                }])[0]).then(function(res) {
+                Review.call('local_ada_generate_questions', {
+                    courseid: courseid,
+                    topic: topic,
+                    count: parseInt(document.getElementById('ada-count').value, 10),
+                    difficulty: document.getElementById('ada-difficulty').value,
+                    provider: document.getElementById('ada-provider').value,
+                    exportformat: exportFormat
+                }).then(function(res) {
                     lastContent = res.exportedcontent || '';
                     lastFilename = res.filename || 'ada_preguntas.xml';
                     lastMime = exportFormat === 'gift' ? 'text/plain;charset=utf-8' : 'application/xml;charset=utf-8';
                     downloadBtn.textContent = exportFormat === 'gift' ? 'Descargar GIFT (.txt)' : 'Descargar Moodle XML';
-                    var questions = JSON.parse(res.questionsjson || '[]');
-                    renderPreview(questions);
+                    var preview = document.getElementById('ada-preview-list');
+                    preview.textContent = '';
+                    Review.questions(preview, courseid, {
+                        questions: JSON.parse(res.questionsjson || '[]'),
+                        draftid: res.draftid
+                    }, function() {
+                        return;
+                    });
                     metaBox.textContent = 'Proveedor: ' + res.providerused +
                         ' (' + res.modelused + ') · Latencia: ' + res.latencyms + ' ms';
                     resultBox.classList.remove('d-none');
@@ -111,4 +90,3 @@ define(['core/ajax', 'core/notification'], function(Ajax, Notification) {
         }
     };
 });
-

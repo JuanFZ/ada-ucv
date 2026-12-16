@@ -57,6 +57,28 @@ class access_helper {
     }
 
     /**
+     * Whether the administration lets ADA save in Moodle what the teacher confirms.
+     *
+     * Disabled by default: without it ADA only generates files and guidance.
+     *
+     * @return bool
+     */
+    public static function publishing_enabled(): bool {
+        return (bool)get_config('local_ada', 'enablepublish');
+    }
+
+    /**
+     * Throws an exception if publishing is disabled.
+     *
+     * @throws \moodle_exception
+     */
+    public static function require_publishing_enabled(): void {
+        if (!self::publishing_enabled()) {
+            throw new \moodle_exception('error_publish_disabled', 'local_ada');
+        }
+    }
+
+    /**
      * Returns true only if the course belongs to an allowed category
      * (including subcategories). An empty setting denies access everywhere
      * (fail-closed), so a fresh install is never enabled site-wide.

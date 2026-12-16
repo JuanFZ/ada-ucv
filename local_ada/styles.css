@@ -122,6 +122,72 @@
     border-radius: 999px;
 }
 
+/* Revisión de preguntas y rúbricas antes de publicar. */
+.ada-msg-wide {
+    max-width: 100%;
+}
+.ada-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ada-sand);
+}
+.ada-item-title {
+    display: flex;
+    gap: 8px;
+    font-weight: 600;
+}
+.ada-item-title .form-check-input {
+    position: static;
+    flex: 0 0 auto;
+    margin: 3px 0 0;
+}
+.ada-item-text {
+    margin: 4px 0;
+    white-space: pre-line;
+}
+.ada-options {
+    list-style: lower-alpha;
+    margin: 0;
+    padding-left: 22px;
+}
+.ada-correct {
+    font-weight: 600;
+}
+.ada-badge {
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #1f6f43;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.ada-notes {
+    margin-top: 4px;
+    font-size: 0.82rem;
+}
+.ada-levels {
+    margin: 4px 0 0;
+}
+.ada-levels dt {
+    font-size: 0.82rem;
+}
+.ada-levels dd {
+    margin: 0 0 4px;
+}
+.ada-publish {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--ada-amber);
+    border-radius: 8px;
+}
+.ada-publish.ada-published {
+    border-color: #1f6f43;
+}
+.ada-caution {
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+}
+
 /* Controles con los colores de ADA. */
 #ada-chat-drawer .ada-mode .btn {
     color: var(--ada-ink);
@@ -143,6 +209,48 @@
     background: var(--ada-amber-dark);
     border-color: var(--ada-amber-dark);
     color: #ffffff;
+}
+
+/* Clases de Bootstrap 5 que no existen en Moodle 4.5 (Bootstrap 4). */
+#ada-chat-drawer .btn-check {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+    pointer-events: none;
+}
+#ada-chat-drawer .btn-check:focus-visible + .btn {
+    outline: 2px solid var(--ada-amber-dark);
+    outline-offset: 1px;
+}
+#ada-chat-drawer .fw-bold,
+.local-ada-brand .fw-bold {
+    font-weight: 700;
+}
+#ada-chat-drawer .gap-2 {
+    gap: 8px;
+}
+#ada-chat-drawer .g-1 {
+    margin-left: -2px;
+    margin-right: -2px;
+}
+#ada-chat-drawer .g-1 > * {
+    padding: 2px;
+    margin: 0;
+}
+#ada-chat-drawer .form-select,
+.local-ada-brand .form-select {
+    width: 100%;
+    border: 1px solid #8f959e;
+    border-radius: 8px;
+    background-color: #ffffff;
+}
+#ada-chat-drawer .form-select {
+    padding: 4px 22px 4px 7px;
+    background-position: right 6px center;
+    font-size: 0.8rem;
+}
+.local-ada-brand .form-select {
+    min-height: 38px;
+    padding-left: 12px;
 }
 
 /* Vista completa (index.php). */

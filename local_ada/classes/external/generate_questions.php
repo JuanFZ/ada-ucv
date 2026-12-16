@@ -13,6 +13,7 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use local_ada\client\middleware_client;
+use local_ada\local\draft;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -31,7 +32,7 @@ class generate_questions extends external_api {
     private const DIFFICULTIES = ['basic', 'intermediate', 'advanced'];
 
     /** @var string[] Proveedores que el docente puede elegir. */
-    private const PROVIDERS = ['auto', 'gemini', 'openrouter'];
+    public const PROVIDERS = ['auto', 'gemini', 'openrouter'];
 
     /** @var string[] Formatos de exportación soportados. */
     private const EXPORT_FORMATS = ['moodle_xml', 'gift'];
@@ -114,13 +115,26 @@ class generate_questions extends external_api {
             'provider' => $params['provider'],
         ]);
 
+        $questions = $result['questions'] ?? [];
+        $draftid = 0;
+        if (\local_ada\access_helper::publishing_enabled() && !empty($result['moodle_xml'])) {
+            $draftid = draft::create(
+                draft::TYPE_QUESTIONS,
+                (int)$course->id,
+                $result['moodle_xml'],
+                count($questions),
+                $result
+            );
+        }
+
         return [
+            'draftid' => $draftid,
             'providerused' => (string)($result['provider_used'] ?? ''),
             'modelused' => (string)($result['model_used'] ?? ''),
             'latencyms' => (int)($result['latency_ms'] ?? 0),
             'filename' => (string)($result['filename'] ?? 'ada_preguntas.xml'),
             'exportedcontent' => (string)($result['exported_content'] ?? ''),
-            'questionsjson' => json_encode($result['questions'] ?? [], JSON_UNESCAPED_UNICODE),
+            'questionsjson' => json_encode($questions, JSON_UNESCAPED_UNICODE),
         ];
     }
 
@@ -131,6 +145,7 @@ class generate_questions extends external_api {
      */
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
+            'draftid' => new external_value(PARAM_INT, 'Draft to publish, or 0 if publishing is disabled'),
             'providerused' => new external_value(PARAM_TEXT, 'LLM provider used'),
             'modelused' => new external_value(PARAM_TEXT, 'Model identifier used'),
             'latencyms' => new external_value(PARAM_INT, 'Inference latency in ms'),
